@@ -14,6 +14,12 @@ interface UseMediaPipeOptions {
   isVideoReady: boolean;
   /** Process every Nth frame (1 = every frame, 2 = every other, etc.) */
   frameSkip?: number;
+  /**
+   * World landmarks (metres, hip-centred) of every analysed frame, on the
+   * performance.now() clock. A callback, not state: the lesson validator
+   * needs all frames but no re-render for them.
+   */
+  onWorldLandmarks?: (timestamp: number, world: Landmark[]) => void;
 }
 
 interface UseMediaPipeReturn {
@@ -25,7 +31,7 @@ interface UseMediaPipeReturn {
 }
 
 export function useMediaPipe(options: UseMediaPipeOptions): UseMediaPipeReturn {
-  const { videoRef, isVideoReady, frameSkip = 1 } = options;
+  const { videoRef, isVideoReady, frameSkip = 1, onWorldLandmarks } = options;
   const [landmarks, setLandmarks] = useState<Landmark[] | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [fps, setFps] = useState(0);
@@ -44,6 +50,11 @@ export function useMediaPipe(options: UseMediaPipeOptions): UseMediaPipeReturn {
   useEffect(() => {
     frameSkipRef.current = Math.max(1, Math.floor(frameSkip));
   }, [frameSkip]);
+
+  const onWorldLandmarksRef = useRef(onWorldLandmarks);
+  useEffect(() => {
+    onWorldLandmarksRef.current = onWorldLandmarks;
+  }, [onWorldLandmarks]);
 
   // Initialize PoseLandmarker
   useEffect(() => {
@@ -154,6 +165,14 @@ export function useMediaPipe(options: UseMediaPipeOptions): UseMediaPipeReturn {
             );
           } else {
             latestLandmarksRef.current = null;
+          }
+
+          const world = result.worldLandmarks[0];
+          if (world) {
+            onWorldLandmarksRef.current?.(
+              now,
+              world.map(({ x, y, z, visibility }) => ({ x, y, z, visibility: visibility ?? 0 }))
+            );
           }
 
           // Throttle React state updates to ~30fps

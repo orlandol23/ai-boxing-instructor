@@ -80,8 +80,8 @@ describe('LessonPage', () => {
   it('moves on by itself and calls the reps', async () => {
     startWithoutCamera();
     await pass(22_000 + 14_000);
-    expect(screen.getByRole('heading', { name: lesson.block.photo.title })).toBeTruthy();
-    expect(spoken.filter((text) => text === lesson.call.photo)).toHaveLength(2);
+    expect(screen.getByRole('heading', { name: lesson.block.freeze.title })).toBeTruthy();
+    expect(spoken.filter((text) => text === lesson.call.freeze)).toHaveLength(2);
   });
 
   it('keeps the figure, the feet and the four steps in view during the reps', async () => {

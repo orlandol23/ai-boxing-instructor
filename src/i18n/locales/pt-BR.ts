@@ -582,7 +582,7 @@ const ptBR = {
       },
     },
     call: {
-      photo: 'Foto!',
+      freeze: 'Estátua!',
       jab: 'Jab!',
       jabStep: 'Passo e jab!',
       cross: 'Direto!',
@@ -612,9 +612,9 @@ const ptBR = {
         title: 'Aquecimento: pouso macio',
         say: 'Saltos pequenos, pousando na ponta dos pés e dobrando os joelhos, sem barulho.',
       },
-      photo: {
-        title: 'Agora você: foto na guarda',
-        say: 'Mexa os pés. Quando eu disser foto, congele na guarda.',
+      freeze: {
+        title: 'Agora você: estátua na guarda',
+        say: 'Mexa os pés. Quando eu disser estátua, congele na guarda.',
       },
       walk: {
         title: 'Agora você: passos para frente e para trás',

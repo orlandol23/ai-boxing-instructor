@@ -595,7 +595,7 @@ const en = {
       },
     },
     call: {
-      photo: 'Freeze!',
+      freeze: 'Freeze!',
       jab: 'Jab!',
       jabStep: 'Step and jab!',
       cross: 'Cross!',
@@ -625,7 +625,7 @@ const en = {
         title: 'Warm-up: soft landing',
         say: 'Small jumps, landing on the balls of your feet with bent knees, no noise.',
       },
-      photo: {
+      freeze: {
         title: 'Your turn: freeze in guard',
         say: 'Move your feet. When I say freeze, hold your guard.',
       },

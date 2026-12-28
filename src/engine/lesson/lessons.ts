@@ -158,7 +158,7 @@ const sideToSide = ['lesson.call.left', 'lesson.call.right'];
 /** Teaching blocks shared by both profiles: look, then do. */
 const footworkAndJab: LessonBlock[] = [
   { kind: 'demo', movement: 'guard' },
-  { kind: 'practice', nameKey: block('photo'), movement: 'guard', calls: repeat('lesson.call.photo', 5), check: 'feet' },
+  { kind: 'practice', nameKey: block('freeze'), movement: 'guard', calls: repeat('lesson.call.freeze', 5), check: 'feet' },
   { kind: 'demo', movement: 'stepForward' },
   { kind: 'practice', nameKey: block('walk'), movement: 'stepForward', calls: Array(5).fill(forwardAndBack).flat() },
   { kind: 'demo', movement: 'stepSide' },

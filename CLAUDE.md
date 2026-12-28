@@ -44,7 +44,7 @@ peers, drops that package from the tree and rewrites the lockfile, which breaks
 
 ```bash
 npm run dev        # Vite dev server on :5173
-npm run test       # Vitest — 400 tests across 29 files
+npm run test       # Vitest — 402 tests across 29 files
 npm run lint       # ESLint over src/ and api/
 npm run typecheck  # tsc -b
 npm run build      # tsc -b && vite build

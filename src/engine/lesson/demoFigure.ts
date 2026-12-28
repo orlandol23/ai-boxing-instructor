@@ -233,8 +233,15 @@ export type FigureShape =
   | { kind: 'poly'; points: [number, number][]; width: number; role: FigureRole }
   | { kind: 'oval'; cx: number; cy: number; rx: number; ry: number; rotate?: number; role: FigureRole; outline?: FigureRole; hollow?: boolean };
 
-export const FIGURE_SIZE = { width: 300, height: 380 } as const;
-export const FLOOR_SIZE = { width: 300, height: 300 } as const;
+/** What a view shows, in the units its shapes are drawn in. */
+export interface ViewArea {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export const FIGURE_AREA: ViewArea = { x: 0, y: 0, width: 300, height: 380 };
 
 const SCALE = 196;
 const SIDE_CAMERA = 74;

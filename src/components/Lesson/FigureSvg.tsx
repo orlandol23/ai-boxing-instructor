@@ -1,4 +1,4 @@
-import type { FigureRole, FigureShape } from '../../engine/lesson/demoFigure';
+import type { FigureRole, FigureShape, ViewArea } from '../../engine/lesson/demoFigure';
 
 const COLORS: Record<FigureRole, string> = {
   ink: '#0d1b3a',
@@ -14,15 +14,14 @@ const COLORS: Record<FigureRole, string> = {
 
 interface FigureSvgProps {
   shapes: FigureShape[];
-  width: number;
-  height: number;
+  area: ViewArea;
   label: string;
 }
 
-/** Paints the figure's shapes; the drawing itself lives in the engine. */
-export function FigureSvg({ shapes, width, height, label }: FigureSvgProps) {
+/** Paints the figure's shapes, as large as its flex column allows. */
+export function FigureSvg({ shapes, area, label }: FigureSvgProps) {
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} className="block h-auto w-full">
+    <svg viewBox={`${area.x} ${area.y} ${area.width} ${area.height}`} role="img" aria-label={label} className="block min-h-0 w-full flex-1">
       {shapes.map((shape, i) => (
         <Shape key={i} shape={shape} />
       ))}

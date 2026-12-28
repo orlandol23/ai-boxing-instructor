@@ -12,7 +12,7 @@ interface LessonCameraProps {
   hidden?: boolean;
 }
 
-/** Selfie camera with the skeleton on top. Frames never leave this component. */
+/** Selfie camera with the skeleton on top, filling its grid cell. Frames never leave it. */
 export function LessonCamera({ onSample, hidden = false }: LessonCameraProps) {
   const { t } = useTranslation();
   const boxRef = useRef<HTMLDivElement>(null);
@@ -44,7 +44,7 @@ export function LessonCamera({ onSample, hidden = false }: LessonCameraProps) {
       className={
         hidden
           ? 'pointer-events-none absolute h-px w-px overflow-hidden opacity-0'
-          : 'relative aspect-[3/4] max-h-[60vh] w-full overflow-hidden rounded-xl bg-black'
+          : 'relative h-full min-h-0 w-full overflow-hidden rounded-xl bg-black'
       }
     >
       <CameraFeed videoRef={videoRef} facingMode={facingMode} />
@@ -57,7 +57,7 @@ export function LessonCamera({ onSample, hidden = false }: LessonCameraProps) {
         videoHeight={video.height}
       />
       {(problem || isLoading || !isReady) && (
-        <p role="status" className="absolute inset-x-3 bottom-3 rounded-md hud-surface p-3 text-center text-white">
+        <p role="status" className="absolute inset-x-3 bottom-3 rounded-md hud-surface p-3 text-center text-sm text-white">
           {problem ? t('lesson.camera.problem') : t('lesson.camera.starting')}
         </p>
       )}

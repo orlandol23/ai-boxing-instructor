@@ -1,6 +1,7 @@
 import type { PunchType } from '../types';
-import { GUARD_POSE, LEAD_FOOT, REAR_FOOT } from './demoFigure';
-import type { FootSpot, PoseParams } from './demoFigure';
+import { GUARD_POSE, LEAD_FOOT, REAR_FOOT, drawFloor, poseBetween } from './demoFigure';
+import type { FootSpot, PoseParams, ViewArea } from './demoFigure';
+import type { LeadSide } from './moveValidator';
 
 /**
  * Everything the lessons can teach.
@@ -224,4 +225,28 @@ export function stepMoment(movement_: Movement, step: number): DemoMoment {
   const frame = movement_.frames[index];
   const from = movement_.frames[(index + movement_.frames.length - 1) % movement_.frames.length];
   return { step, from: from.pose, to: frame.pose, progress: 1 };
+}
+
+const FLOOR_MARGIN = 8;
+
+/**
+ * The part of the floor view that a movement uses, so that its feet fill the
+ * picture: standing punches are drawn larger than steps.
+ */
+export function floorArea(movement: Movement, lead: LeadSide): ViewArea {
+  const { frames } = movement;
+  const ovals = frames.flatMap(({ pose }, i) => {
+    const from = frames[Math.max(0, i - 1)].pose;
+    return drawFloor(poseBetween(from, pose, 1, lead), { from, to: pose }).filter((shape) => shape.kind === 'oval');
+  });
+  // The larger radius on both axes covers any rotation of the oval.
+  const reach = ovals.map(({ cx, cy, rx, ry }) => ({ cx, cy, r: Math.max(rx, ry) + FLOOR_MARGIN }));
+  const x = Math.min(...reach.map(({ cx, r }) => cx - r));
+  const y = Math.min(...reach.map(({ cy, r }) => cy - r));
+  return {
+    x,
+    y,
+    width: Math.max(...reach.map(({ cx, r }) => cx + r)) - x,
+    height: Math.max(...reach.map(({ cy, r }) => cy + r)) - y,
+  };
 }

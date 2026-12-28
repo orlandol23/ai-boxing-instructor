@@ -1,10 +1,11 @@
 import { useCallback, useMemo, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Pause, Play, SkipBack, SkipForward, X } from 'lucide-react';
 import { useProfiles } from '../contexts/ProfileContext';
 import { LessonCamera } from '../components/Lesson/LessonCamera';
 import { MovementDemo } from '../components/Lesson/MovementDemo';
-import { canGrade, countVerdict, emptyCount, totalOf } from '../engine/lesson/accuracy';
+import { canGrade, countVerdict, emptyCount } from '../engine/lesson/accuracy';
 import { DAY_ONE_ADULT, DAY_ONE_KIDS, buildTimeline, timelineMinutes } from '../engine/lesson/lessons';
 import type { Cue, Segment } from '../engine/lesson/lessons';
 import type { LeadSide, Verdict } from '../engine/lesson/moveValidator';
@@ -78,8 +79,8 @@ interface LessonSetupProps {
 function LessonSetup({ minutes, warmedUp, lead, onLead, camera, onCamera, graded, onStart }: LessonSetupProps) {
   const { t } = useCopy();
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto px-6 py-8">
-      <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col gap-6 overflow-y-auto px-6 py-6">
         <header>
           <h1 className="font-display text-display font-bold text-fg">{t('lesson.title')}</h1>
           <p className="mt-2 text-lg text-fg-muted">{t('lesson.intro')}</p>
@@ -116,17 +117,21 @@ function LessonSetup({ minutes, warmedUp, lead, onLead, camera, onCamera, graded
             </div>
           )}
         </div>
-
-        <p className="border-l-2 border-primary pl-3 text-fg">{t('lesson.safety')}</p>
-        <button
-          type="button"
-          onClick={onStart}
-          className="tap-training flex items-center justify-center gap-3 rounded-xl bg-primary px-8 font-display text-xl font-bold text-on-primary hover:bg-primary-hover active:bg-primary-pressed"
-        >
-          <Play size={24} aria-hidden="true" />
-          {t('lesson.start')}
-        </button>
       </div>
+
+      <footer className="border-t border-line bg-surface px-6 py-3">
+        <div className="mx-auto flex w-full max-w-md flex-col gap-2">
+          <p className="border-l-2 border-primary pl-3 text-sm text-fg">{t('lesson.safety')}</p>
+          <button
+            type="button"
+            onClick={onStart}
+            className="tap-training flex items-center justify-center gap-3 rounded-xl bg-primary px-8 font-display text-xl font-bold text-on-primary hover:bg-primary-hover active:bg-primary-pressed"
+          >
+            <Play size={24} aria-hidden="true" />
+            {t('lesson.start')}
+          </button>
+        </div>
+      </footer>
     </div>
   );
 }
@@ -194,6 +199,7 @@ function LessonClass({ segments, lead, camera, graded, audio, onLeave }: LessonC
       if (cue.kind === 'say') return audio.say(cue.key);
       audio.say(cue.key, { cutIn: true });
       setCall(cue.key);
+      setVerdict(null);
       if (cue.check && camera && graded) expect(cue.check, now);
     },
     [audio, camera, graded, expect]
@@ -246,53 +252,45 @@ function LessonClass({ segments, lead, camera, graded, audio, onLeave }: LessonC
   // One demo ahead, so the model is loaded when the reps begin.
   const warmCamera = camera && (showCamera || segments[index + 1]?.check !== undefined);
 
+  const demo = segment.kind === 'demo';
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <header className="border-b border-line bg-surface px-4 py-3 text-center">
-        <p className="text-sm text-fg-muted">
-          {t('lesson.blockOf', { current: index + 1, total: segments.length })}
-        </p>
-        <h1 className="font-display text-title font-bold text-fg">{t(segment.titleKey)}</h1>
-        <p className="num text-hud-value font-bold text-fg" aria-label={t('lesson.left')}>
+    <div className="fixed inset-0 z-20 flex flex-col bg-bg">
+      <header className="flex items-center gap-3 border-b border-line bg-surface px-4 py-2">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm text-fg-muted">
+            {t('lesson.blockOf', { current: index + 1, total: segments.length })}
+          </p>
+          <h1 className="font-display text-xl leading-tight font-bold text-fg">{t(segment.titleKey)}</h1>
+        </div>
+        <p className="num shrink-0 text-hud-value font-bold text-fg" aria-label={t('lesson.left')}>
           {formatClock(segment.durationMs - Math.max(0, elapsed))}
         </p>
       </header>
 
-      <main className="relative min-h-0 flex-1 overflow-y-auto px-4 py-4">
-        <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
-          {segment.kind !== 'demo' && (
-            <p className="text-center text-xl leading-snug text-fg">
-              {call ? <strong className="font-display text-display">{t(call)}</strong> : t(introKey(segment))}
-            </p>
-          )}
-          {showCamera && graded && (
-            <div role="status" className="min-h-20 text-center">
-              {verdict && (
-                <p className={`text-2xl font-bold ${VERDICT_COLOR[verdict.kind]}`}>{t(verdictKey(verdict))}</p>
-              )}
-              {totalOf(count) > 0 && <p className="text-fg-muted">{t('lesson.verdict.count', { ...count })}</p>}
-            </div>
-          )}
-          {showCamera && !graded && (
-            <p className="text-center text-fg-muted">{t('lesson.accuracy.ungraded')}</p>
-          )}
-          {warmCamera && <LessonCamera onSample={addSample} hidden={!showCamera} />}
-          {movement && (
+      <main className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col gap-2 overflow-y-auto p-3">
+        {!demo && <LessonSign call={call} verdict={verdict} intro={introKey(segment)} fill={!movement} />}
+        {showCamera && (
+          <p className="text-center text-sm text-fg-muted">
+            {graded ? t('lesson.verdict.count', { ...count }) : t('lesson.accuracy.ungraded')}
+          </p>
+        )}
+        {movement && (
+          <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-[minmax(10rem,1fr)] gap-2">
+            {warmCamera && <LessonCamera onSample={addSample} hidden={!showCamera} />}
             <MovementDemo
               key={index}
               movement={movement}
               lead={lead}
               playing={playing}
-              compact={segment.kind !== 'demo'}
+              compact={!demo}
+              besideCamera={showCamera}
             />
-          )}
-          {movement && segment.kind !== 'demo' && (
-            <p className="text-center text-lg text-fg">{t(movement.feet.voiceKey)}</p>
-          )}
-        </div>
+          </div>
+        )}
       </main>
 
-      <footer className="flex items-center justify-center gap-3 border-t border-line bg-surface px-4 py-3">
+      <footer className="flex items-center justify-center gap-2 border-t border-line bg-surface px-3 py-2">
         <IconButton label={t('lesson.quit')} onClick={onLeave}>
           <X size={24} aria-hidden="true" />
         </IconButton>
@@ -302,15 +300,48 @@ function LessonClass({ segments, lead, camera, graded, audio, onLeave }: LessonC
         <button
           type="button"
           onClick={togglePlay}
-          className="tap-training flex items-center justify-center gap-2 rounded-xl bg-primary px-6 font-display text-lg font-bold text-on-primary"
+          className="tap-training flex max-w-60 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-2 font-display text-lg font-bold text-on-primary"
         >
           {playing ? <Pause size={24} aria-hidden="true" /> : <Play size={24} aria-hidden="true" />}
-          {t(playing ? 'lesson.pause' : 'lesson.resume')}
+          <span className="max-[360px]:sr-only">{t(playing ? 'lesson.pause' : 'lesson.resume')}</span>
         </button>
         <IconButton label={t('lesson.next')} onClick={() => goTo(index + 1)}>
           <SkipForward size={24} aria-hidden="true" />
         </IconButton>
       </footer>
+    </div>
+  );
+}
+
+interface LessonSignProps {
+  call: string | null;
+  verdict: Verdict | null;
+  intro: string;
+  /** Nothing else on screen: take all of it. */
+  fill: boolean;
+}
+
+/**
+ * The one thing to read from 2.5 m away: the call, then its answer. As large
+ * as one line allows; longer sentences wrap at a size that still reads. Doubt
+ * is quieter, because it asks for nothing urgent.
+ */
+function LessonSign({ call, verdict, intro, fill }: LessonSignProps) {
+  const { t } = useCopy();
+  const color = verdict ? VERDICT_COLOR[verdict.kind] : 'text-fg';
+  const text = t(verdict ? verdictKey(verdict) : (call ?? intro));
+  return (
+    <div role="status" className={`flex min-h-28 items-center justify-center text-center ${fill ? 'flex-1' : ''}`}>
+      {verdict || call ? (
+        <p
+          className={`font-display leading-none font-bold ${color} ${verdict?.kind === 'unseen' ? 'text-3xl' : 'text-[clamp(2.75rem,calc(200vw/var(--letters)),6rem)]'}`}
+          style={{ '--letters': text.length } as CSSProperties}
+        >
+          {text}
+        </p>
+      ) : (
+        <p className={`leading-snug text-fg ${fill ? 'text-3xl' : 'text-xl'}`}>{text}</p>
+      )}
     </div>
   );
 }
@@ -338,7 +369,7 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="tap-training flex items-center justify-center rounded-xl border border-line-strong bg-surface-2 text-fg"
+      className="tap-training flex shrink-0 items-center justify-center rounded-xl border border-line-strong bg-surface-2 text-fg"
     >
       {children}
     </button>

@@ -162,12 +162,14 @@ function AccuracyRunner({ run, lead, audio, onFinish, onStop }: AccuracyRunnerPr
   useWakeLock(true);
 
   return (
-    <>
-      <p className="font-display text-title font-bold text-fg">{t(`lesson.accuracy.run.${run}`)}</p>
-      <p role="status" className="num text-title font-bold text-fg">
+    <div className="fixed inset-0 z-20 flex flex-col gap-2 bg-bg p-3">
+      <p className="text-center font-display text-title font-bold text-fg">{t(`lesson.accuracy.run.${run}`)}</p>
+      <p role="status" className="num text-center text-hud-value font-bold text-fg">
         {t('lesson.accuracy.progress', { done: totalOf(count), total: RUN_LENGTH })}
       </p>
-      <LessonCamera onSample={addSample} />
+      <div className="mx-auto grid min-h-0 w-full max-w-2xl flex-1">
+        <LessonCamera onSample={addSample} />
+      </div>
       <button
         type="button"
         onClick={onStop}
@@ -175,7 +177,7 @@ function AccuracyRunner({ run, lead, audio, onFinish, onStop }: AccuracyRunnerPr
       >
         {t('lesson.accuracy.stop')}
       </button>
-    </>
+    </div>
   );
 }
 

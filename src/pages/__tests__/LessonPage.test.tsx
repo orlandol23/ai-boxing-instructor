@@ -84,6 +84,17 @@ describe('LessonPage', () => {
     expect(spoken.filter((text) => text === lesson.call.photo)).toHaveLength(2);
   });
 
+  it('keeps the figure, the feet and the four steps in view during the reps', async () => {
+    startWithoutCamera();
+    await pass(22_000 + 14_000);
+    expect(screen.getAllByRole('img').map((view) => view.getAttribute('aria-label'))).toEqual([
+      lesson.view.front,
+      lesson.view.top,
+    ]);
+    expect(screen.getAllByRole('button', { pressed: false })).toHaveLength(3);
+    expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(1);
+  });
+
   it('pausing stops the clock and the voice', async () => {
     startWithoutCamera();
     await pass(1_000);

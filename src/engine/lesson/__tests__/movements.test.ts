@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import en from '../../../i18n/locales/en';
 import ptBR from '../../../i18n/locales/pt-BR';
-import { FIGURE_SIZE, FLOOR_SIZE, GUARD_POSE, drawFigure, drawFloor, elbowAngle, poseBetween } from '../demoFigure';
-import { MOVEMENTS, STEP_COUNT, demoDuration, demoMoment, stepMoment } from '../movements';
+import { FIGURE_AREA, GUARD_POSE, drawFigure, drawFloor, elbowAngle, poseBetween } from '../demoFigure';
+import { MOVEMENTS, STEP_COUNT, demoDuration, demoMoment, floorArea, stepMoment } from '../movements';
 import type { Movement } from '../movements';
 
 const movements = Object.values(MOVEMENTS);
@@ -59,17 +59,17 @@ describe.each(movements.map((m) => [m.id, m] as const))('movement %s', (_, movem
       for (const lead of ['left', 'right'] as const) {
         const pose = poseBetween(from, to, progress, lead);
         const surfaces = [
-          [drawFigure(pose, 'front'), FIGURE_SIZE],
-          [drawFigure(pose, 'side'), FIGURE_SIZE],
-          [drawFloor(pose, { from, to }), FLOOR_SIZE],
+          [drawFigure(pose, 'front'), FIGURE_AREA],
+          [drawFigure(pose, 'side'), FIGURE_AREA],
+          [drawFloor(pose, { from, to }), floorArea(movement, lead)],
         ] as const;
-        for (const [shapes, { width, height }] of surfaces) {
+        for (const [shapes, { x, y, width, height }] of surfaces) {
           for (const shape of shapes) {
             if (shape.kind !== 'oval') continue;
-            expect(shape.cx - shape.rx).toBeGreaterThanOrEqual(0);
-            expect(shape.cx + shape.rx).toBeLessThanOrEqual(width);
-            expect(shape.cy - shape.ry).toBeGreaterThanOrEqual(0);
-            expect(shape.cy + shape.ry).toBeLessThanOrEqual(height);
+            expect(shape.cx - shape.rx).toBeGreaterThanOrEqual(x);
+            expect(shape.cx + shape.rx).toBeLessThanOrEqual(x + width);
+            expect(shape.cy - shape.ry).toBeGreaterThanOrEqual(y);
+            expect(shape.cy + shape.ry).toBeLessThanOrEqual(y + height);
           }
         }
       }
@@ -98,6 +98,11 @@ describe('footwork of each punch', () => {
     const jab = stepMoment(MOVEMENTS.jab, 2);
     expect(elbowAngle(poseBetween(jab.from, jab.to, 1))).toBeGreaterThan(155);
     expect(MOVEMENTS.cross.frames[2].pose.rearPivot).toBe(1);
+  });
+
+  it('feet that stay put are drawn larger than feet that travel', () => {
+    const height = (id: 'jab' | 'jabStep') => floorArea(MOVEMENTS[id], 'left').height;
+    expect(height('jab')).toBeLessThan(height('jabStep'));
   });
 
   it('a southpaw is the mirror image', () => {

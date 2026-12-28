@@ -15,7 +15,7 @@ import { XpBar } from '../components/Progress/XpBar';
  *   2. preparation guidance before the bell (documented setup only);
  *   3. "your corner" — compact real progress summary (snapshot values only);
  *   4. secondary access to the training log (→ /progress);
- *   5. modes — Shadow available, Technique honestly planned (disabled).
+ *   5. modes: free shadow training and the guided lesson.
  * Gamification supports the round narrative; it never outranks it.
  */
 export function HomePage() {
@@ -133,7 +133,7 @@ export function HomePage() {
           {t('home.viewProgress')}
         </button>
 
-        {/* 5 — Modes: Shadow available, Technique planned (never clickable) */}
+        {/* 5 — Modes: free training and the guided lesson */}
         <section aria-labelledby="home-modes-heading">
           <h2
             id="home-modes-heading"
@@ -152,7 +152,7 @@ export function HomePage() {
               icon={<Dumbbell size={24} aria-hidden="true" />}
               title={t('home.modeTechniqueTitle')}
               description={t('home.modeTechniqueDescription')}
-              disabled
+              onClick={() => navigate('/lesson')}
             />
           </div>
         </section>
@@ -166,22 +166,19 @@ function ModeCard({
   title,
   description,
   onClick,
-  disabled,
 }: {
   icon: ReactNode;
   title: string;
   description: string;
-  onClick?: () => void;
-  disabled?: boolean;
+  onClick: () => void;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      disabled={disabled}
-      className="flex flex-col items-center gap-1.5 rounded-xl border border-line bg-surface p-4 text-center transition-colors hover:border-accent disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-50 disabled:hover:border-line"
+      className="flex flex-col items-center gap-1.5 rounded-xl border border-line bg-surface p-4 text-center transition-colors hover:border-accent"
     >
-      <div className={disabled ? 'text-fg-dim' : 'text-accent'}>{icon}</div>
+      <div className="text-accent">{icon}</div>
       <span className="font-display text-base font-bold uppercase tracking-wide text-fg">
         {title}
       </span>

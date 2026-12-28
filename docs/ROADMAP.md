@@ -156,6 +156,11 @@ Technique/Drill mode + settings screen.
   language was already delivered outside this phase: selector in the header,
   jul/2026; at most the screen can re-expose the same preference.)
 
+- **First guided lesson (day 1):** guard, footwork and jab with an animated
+  figure, voice, round timer and bell; the camera checks the called jab and
+  the feet. Grading stays off until it is measured on real people at
+  `/lesson/accuracy`. The settings screen is still to do.
+
 **DoD:** Technique card enabled with at least 3 drills; settings persisted
 (localStorage) and respected by the voice coach and the engine.
 
@@ -273,7 +278,6 @@ blocked path**.
 | Cooldown/debounce by frame count (~30fps) | `PunchClassifier`, voice | 9 |
 | `returnSpeed` always `0` | `PunchClassifier` | 9 |
 | ~~MediaPipe model downloaded from the CDN on every visit~~ ✅ delivered (10) | `useMediaPipe` + `runtimeCaching` (`vite.config.ts`) | 10 |
-| "Technique" card disabled on the home | `HomePage` | 8 |
 | Shorter rounds by default on the kids profile | `useSession` + settings | 8 |
 | The history of a deleted profile is orphaned in localStorage (decision: never erase) | `profileStore` / future "cleanup" in settings | 8+ |
 | ~~AI coach with no UI (endpoint ready, frontend pending)~~ ✅ delivered (5.1) | `useCoachingFeedback` + `CoachBubble` | 5 |

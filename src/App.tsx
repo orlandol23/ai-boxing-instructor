@@ -5,6 +5,8 @@ import { Header } from './components/Layout/Header';
 import { ProfileProvider, useProfiles } from './contexts/ProfileContext';
 import { HomePage } from './pages/HomePage';
 import { TrainingPage } from './pages/TrainingPage';
+import { LessonPage } from './pages/LessonPage';
+import { AccuracyPage } from './pages/AccuracyPage';
 import { ProgressPage } from './pages/ProgressPage';
 import { ProfilesPage } from './pages/ProfilesPage';
 
@@ -51,6 +53,22 @@ export default function App() {
                     <ErrorBoundary>
                       <TrainingPage />
                     </ErrorBoundary>
+                  </RequireProfile>
+                }
+              />
+              <Route
+                path="/lesson"
+                element={
+                  <RequireProfile>
+                    <LessonPage />
+                  </RequireProfile>
+                }
+              />
+              <Route
+                path="/lesson/accuracy"
+                element={
+                  <RequireProfile>
+                    <AccuracyPage />
                   </RequireProfile>
                 }
               />

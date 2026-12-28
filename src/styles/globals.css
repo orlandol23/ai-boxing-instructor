@@ -24,6 +24,9 @@
 
 @import 'tailwindcss';
 
+/* Phones with room for more than the essentials (training screens). */
+@custom-variant tall (@media (min-height: 740px));
+
 /* ---------- Semantic variables (themable at runtime) ---------- */
 :root,
 [data-theme='adult'] {
